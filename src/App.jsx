@@ -21,7 +21,20 @@ import VerificationPage from './pages/VerificationPage'
 import ConfirmationPage from './pages/ConfirmationPage'
 
 function App() {
-  const [pathname, setPathname] = useState(window.location.pathname)
+  const getPath = () => {
+    let path = window.location.pathname;
+    if (path.startsWith('/eco/')) {
+      path = path.slice(5);
+    } else if (path === '/eco' || path === '/eco/') {
+      path = '/';
+    }
+    if (path === '/' && window.location.search.startsWith('?/')) {
+      path = window.location.search.slice(1).replace(/~and~/g, '&');
+    }
+    return path;
+  };
+
+  const [pathname, setPathname] = useState(getPath())
   const [searchQuery, setSearchQuery] = useState('')
   const [activeDepartment, setActiveDepartment] = useState('All')
   const [sortBy, setSortBy] = useState('featured')
@@ -32,7 +45,7 @@ function App() {
   const [submittedOrder, setSubmittedOrder] = useState(null)
 
   useEffect(() => {
-    const handlePopState = () => setPathname(window.location.pathname)
+    const handlePopState = () => setPathname(getPath())
 
     window.addEventListener('popstate', handlePopState)
 
@@ -68,8 +81,9 @@ function App() {
   }, [cart.length, pathname, paymentForm, shippingForm, submittedOrder])
 
   const goTo = (nextPath) => {
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath)
+    const fullPath = nextPath === '/' ? '/eco/' : `/eco${nextPath}`;
+    if (window.location.pathname !== fullPath) {
+      window.history.pushState({}, '', fullPath)
       setPathname(nextPath)
     }
 
